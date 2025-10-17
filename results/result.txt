@@ -1,0 +1,125 @@
+
+============================================================
+📈 DETAILED TUNING RESULTS (from sample data)
+============================================================
+
+🔵 LDA - All Hyperparameter Results:
+    n_topics  alpha  beta  coherence  diversity   quality
+10        15    0.5  0.50   0.581374   0.822222  0.478019
+8         15    0.5  0.01   0.635506   0.751111  0.477336
+6         15    0.9  0.50   0.557557   0.844444  0.470826
+3         10    0.5  0.50   0.573461   0.780000  0.447300
+9         10    0.1  0.50   0.567467   0.766667  0.435058
+11        10    0.5  0.10   0.583015   0.693333  0.404223
+2         10    0.1  0.10   0.577393   0.686667  0.396477
+5         10    0.5  0.01   0.562144   0.693333  0.389753
+0          5    0.5  0.50   0.477251   0.746667  0.356347
+4          5    0.1  0.50   0.465990   0.733333  0.341726
+7          5    0.1  0.01   0.456671   0.733333  0.334892
+1          5    0.9  0.01   0.443523   0.746667  0.331164
+
+🟢 LSA - All Hyperparameter Results:
+    n_topics  min_df  n_iter  coherence  diversity   quality
+4          5      10       5   0.585224   0.733333  0.429164
+2          5       5       5   0.558140   0.760000  0.424187
+9          5       5      15   0.558140   0.760000  0.424187
+7          5       2      15   0.535204   0.653333  0.349667
+6         10       5      15   0.506665   0.626667  0.317510
+8         10      10      10   0.527894   0.573333  0.302659
+11        10      10      15   0.527894   0.573333  0.302659
+0         10       2      15   0.486244   0.580000  0.282021
+1         15      10      15   0.477528   0.515556  0.246192
+3         15      10      10   0.476359   0.506667  0.241355
+10        15      10       5   0.473134   0.506667  0.239721
+5         15       5       5   0.447364   0.524444  0.234618
+
+🟡 BERTopic - All Hyperparameter Results:
+    n_topics  min_topic_size  n_neighbors  coherence  diversity   quality
+9         10              30           25   0.679352   0.911111  0.795232
+3          5              20           25   0.609874   0.975000  0.792437
+5         10              20           25   0.648370   0.911111  0.779740
+4         15              30           35   0.708390   0.850000  0.779195
+0         10              30           15   0.643325   0.877778  0.760551
+11        10              10           25   0.638272   0.866667  0.752469
+6         15              30           25   0.668285   0.821429  0.744857
+1         15              10           15   0.640526   0.821429  0.730977
+10        15              10           35   0.639259   0.800000  0.719630
+2          5              10           25   0.479812   0.925000  0.702406
+7         10              10           35   0.572741   0.811111  0.691926
+8          5              10           15   0.466071   0.850000  0.658036
+
+============================================================
+✨ Best Parameters Selected for Final Models
+============================================================
+
+Selected for LDA:
+n_topics     15.000000
+alpha         0.500000
+beta          0.500000
+coherence     0.581374
+diversity     0.822222
+quality       0.478019
+Name: 10, dtype: float64
+
+
+Selected for LSA:
+n_topics      5.000000
+min_df       10.000000
+n_iter        5.000000
+coherence     0.585224
+diversity     0.733333
+quality       0.429164
+Name: 4, dtype: float64
+
+
+Selected for BERTopic:
+n_topics          10.000000
+min_topic_size    30.000000
+n_neighbors       25.000000
+coherence          0.679352
+diversity          0.911111
+quality            0.795232
+Name: 9, dtype: float64
+
+
+============================================================
+🚂 TRAINING FINAL MODELS ON FULL DATASET
+============================================================
+
+Creating final LDA model on full data...
+
+☁️ Generating Word Clouds for best LDA model...
+✅ Word Clouds saved in 'wordclouds/LDA_wordclouds'
+
+Creating final LSA model on full data...
+
+☁️ Generating Word Clouds for best LSA model...
+✅ Word Clouds saved in 'wordclouds/LSA_wordclouds'
+
+Creating final BERTopic model on full data...
+🧠 Calculating embeddings for the FULL dataset for the final BERTopic model...
+Batches: 100%|███████████████████████████████████████████████████████████████████████| 692/692 [00:44<00:00, 15.44it/s]
+
+☁️ Generating Word Clouds for best BERTopic model...
+✅ Word Clouds saved in 'wordclouds/BERTopic_wordclouds'
+
+📊 Generating comparison plot...
+✅ Plot saved as 'topic_modeling_comparison_sample_data.png'
+
+============================================================
+🏆 OVERALL BEST MODEL (from sample data tuning)
+============================================================
+
+🥇 Winner: BERTopic with 10 topics
+   Best Quality Score: 0.7952
+
+Full parameters for the winning model:
+n_topics          10.000000
+min_topic_size    30.000000
+n_neighbors       25.000000
+coherence          0.679352
+diversity          0.911111
+quality            0.795232
+Name: 9, dtype: float64
+
+============================================================
