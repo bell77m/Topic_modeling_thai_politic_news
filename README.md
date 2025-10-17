@@ -1,373 +1,251 @@
-# 📰 Thai News Topic Modeling Comparison
+# Thai News Topic Modeling & Recommendation System
 
-A comprehensive comparison of three topic modeling approaches (LDA, LSA, and BERTopic) for Thai news articles with automated hyperparameter tuning and visualization.
+A comprehensive Python system for topic modeling and news recommendation using advanced NLP techniques on Thai language news articles.
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+## Overview
 
-## 📋 Table of Contents
+This project implements three topic modeling approaches (LDA, LSA, and BERTopic) to analyze Thai news articles, with automatic hyperparameter tuning and a built-in news recommendation engine based on semantic similarity.
 
-- [Overview](#overview)
-- [Features](#features)
-- [Dataset](#dataset)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Project Pipeline](#project-pipeline)
-- [Evaluation Metrics](#evaluation-metrics)
-- [Results](#results)
-- [Output Files](#output-files)
-- [Requirements](#requirements)
-- [Contributing](#contributing)
-- [License](#license)
+## Features
 
-## 🎯 Overview
+- **Multiple Topic Modeling Algorithms**
+  - Latent Dirichletallocation (LDA)
+  - Latent Semantic Analysis (LSA)
+  - BERTopic (neural topic modeling)
 
-This project implements and compares three popular topic modeling techniques on Thai news articles:
+- **Automatic Hyperparameter Tuning**
+  - Grid search with random sampling
+  - Quality metrics: coherence, diversity, and composite quality score
+  - Detailed performance visualizations
 
-- **LDA** (Latent Dirichlet Allocation) - Probabilistic generative model
-- **LSA** (Latent Semantic Analysis) - Matrix factorization approach
-- **BERTopic** - Transformer-based neural topic modeling
+- **Thai Language Processing**
+  - Thai text tokenization and normalization
+  - Stopwords and frequency-based filtering
+  - Support for Thai syllables, family names, and proper nouns
 
-The system automatically performs hyperparameter tuning, generates word clouds for each topic, and provides comprehensive performance comparisons.
+- **News Recommendation System**
+  - Similarity-based recommendations using sentence embeddings
+  - Content-based filtering for personalized suggestions
+  - Multiple recommendation strategies
 
-## ✨ Features
+- **Caching & Optimization**
+  - Pre-computed embeddings cache
+  - Processed data caching with Parquet
+  - Configurable sample size for faster tuning
 
-- 🔍 **Automated Hyperparameter Tuning**: Random search across multiple parameter combinations
-- 🇹🇭 **Thai Language Support**: Specialized preprocessing using PyThaiNLP
-- 📊 **Comprehensive Evaluation**: Multiple metrics including coherence, diversity, and quality scores
-- 🎨 **Visual Outputs**: Word clouds and performance comparison plots
-- ⚡ **Optimized Performance**: Caching mechanisms for preprocessing and embeddings
-- 🔄 **Reproducible Results**: Fixed random seeds for consistent experiments
+## Installation
 
-## 📦 Dataset
+### Requirements
+- Python 3.8+
+- CUDA-capable GPU (recommended for faster processing)
 
-The project uses a Thai news article dataset containing news details in Thai language.
+### Setup
 
-**Download Dataset**: [Google Drive Link](https://drive.google.com/drive/folders/18ZEPQYPVNbtPa8vNuCjgpFjCtOLKRP9B?usp=sharing)
-
-### Dataset Structure
-```
-dataset.csv
-├── news_detail (column) - Thai news article text
-└── [other columns]
-```
-
-**Instructions**:
-1. Download `dataset.csv` from the Google Drive link above
-2. Place the file in the project root directory
-3. The script will automatically preprocess and cache the data
-
-## 🚀 Installation
-
-### 1. Clone the Repository
+1. Clone the repository and navigate to the directory:
 ```bash
-git clone https://github.com/yourusername/thai-topic-modeling.git
-cd thai-topic-modeling
+cd thai-news-topic-modeling
 ```
 
-### 2. Create Virtual Environment (Recommended)
-```bash
-python -m venv venv
-
-# On Windows
-venv\Scripts\activate
-
-# On macOS/Linux
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
+2. Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Download Thai Font (Required for Word Clouds)
-Download `THSarabunNew.ttf` and place it in the project root directory.
+3. Download Thai font and dataset files:
 
-**Font Download**: [THSarabunNew.ttf](https://www.f0nt.com/release/th-sarabun-new/)
+   **Option A: Download from Google Drive**
+   - Download all required files from: https://drive.google.com/drive/folders/18ZEPQYPVNbtPa8vNuCjgpFjCtOLKRP9B?usp=sharing
+   - Extract and place files in the project root directory
 
-### 5. Download PyThaiNLP Corpus Data
-```bash
-python -m pythainlp.corpus install
+   **Option B: Manual setup**
+   - Download Thai font: `THSarabunNew.ttf`
+   - Prepare your `dataset.csv` with news articles
+   - Place both in the project root directory
+
+## Project Structure
+
+```
+├── main.py                    # Main topic modeling pipeline
+├── news_recommender.py        # Recommendation system implementation
+├── usage.py                   # Example usage of the recommender
+├── requirements.txt           # Python dependencies
+└── README.md                  # This file
+
+# Generated files (created during execution)
+├── cleaned_data.parquet       # Cached preprocessed data
+├── embeddings_sample.npy      # Cached sample embeddings
+├── news_similarity_matrix.npy # Pre-computed similarity matrix
+├── news_recommender.pkl       # Serialized recommender object
+├── wordclouds/                # Generated word clouds for each topic
+│   ├── LDA_wordclouds/
+│   ├── LSA_wordclouds/
+│   └── BERTopic_wordclouds/
+└── *.png                      # Generated plots and visualizations
 ```
 
-## 💻 Usage
+## Usage
 
-### Basic Run
+### Quick Start: Run Full Pipeline
+
 ```bash
 python main.py
 ```
 
-### Expected Runtime
-- First run (with preprocessing): ~30-60 minutes
-- Subsequent runs (with cache): ~15-30 minutes
-- Time varies based on dataset size and hardware
+This will:
+1. Load and preprocess Thai news articles from `dataset.csv`
+2. Perform hyperparameter tuning on LDA, LSA, and BERTopic
+3. Train final models on the full dataset
+4. Generate word clouds for all topics
+5. Create comparison visualizations
+6. Initialize the recommendation system
 
-### Output
-The script will generate:
-- Preprocessed data cache (`cleaned_data.parquet`)
-- Word cloud images for each model (`wordclouds/*/topic_*.png`)
-- Hyperparameter tuning plots (`*_hyperparameter_tuning.png`)
-- Performance comparison plot (`topic_modeling_comparison_sample_data.png`)
-- Console output with detailed results
+### Configuration
 
-## 🔄 Project Pipeline
-
-```
-┌─────────────────────┐
-│   Load Dataset      │
-│   (dataset.csv)     │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Text Preprocessing  │
-│ • Normalization     │
-│ • Tokenization      │
-│ • Stopword Removal  │
-│ • Filter Valid Words│
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Feature Extraction  │
-│ • CountVectorizer   │
-│ • TF-IDF Vectorizer │
-│ • SBERT Embeddings  │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────────────────────┐
-│   Hyperparameter Tuning             │
-│ ┌──────┐ ┌──────┐ ┌──────────┐     │
-│ │ LDA  │ │ LSA  │ │ BERTopic │     │
-│ └──────┘ └──────┘ └──────────┘     │
-└──────────┬──────────────────────────┘
-           │
-           ▼
-┌─────────────────────┐
-│ Model Evaluation    │
-│ • Coherence Score   │
-│ • Diversity Score   │
-│ • Quality Score     │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│Train Final Models   │
-│(Best Parameters)    │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│  Generate Outputs   │
-│ • Word Clouds       │
-│ • Comparison Plots  │
-│ • Performance Tables│
-└─────────────────────┘
-```
-
-## 📊 Evaluation Metrics
-
-### 1. Topic Coherence (C_v)
-Measures semantic similarity between high-scoring words in topics using word co-occurrence patterns.
-
-**Higher is better** - Indicates human-interpretable topics
-
-### 2. Topic Diversity
-```
-Diversity = Unique words across all topics / Total words in all topics
-```
-
-**Higher is better** - Indicates distinct, non-overlapping topics
-
-### 3. Quality Score
-```
-Quality Score = Coherence × Diversity
-```
-
-**Combined metric** balancing both coherence and diversity
-
-## 🏆 Results
-
-Based on experimental results:
-
-| Model    | Topics | Coherence | Diversity | Quality Score |
-|----------|--------|-----------|-----------|---------------|
-| LDA      | 10     | 0.545     | 0.867     | 0.473         |
-| LSA      | 15     | 0.498     | 0.878     | 0.437         |
-| **BERTopic** | **15** | **0.598** | **0.945** | **0.772** 🥇 |
-
-### Key Findings:
-- ✅ **BERTopic** achieves the highest quality score (0.772)
-- ✅ Best balance between coherence and topic diversity
-- ✅ Leverages transformer-based embeddings for better semantic understanding
-
-## 📁 Output Files
-
-### Directory Structure
-```
-project/
-├── wordclouds/
-│   ├── LDA_wordclouds/
-│   │   ├── topic_1.png
-│   │   ├── topic_2.png
-│   │   └── ...
-│   ├── LSA_wordclouds/
-│   │   └── ...
-│   └── BERTopic_wordclouds/
-│       └── ...
-├── cache_*.pkl                          # Cached word sets
-├── cleaned_data.parquet                 # Preprocessed data cache
-├── embeddings_sample.npy                # Cached embeddings
-├── LDA_hyperparameter_tuning.png        # LDA tuning plot
-├── LSA_hyperparameter_tuning.png        # LSA tuning plot
-├── BERTopic_hyperparameter_tuning.png   # BERTopic tuning plot
-└── topic_modeling_comparison_sample_data.png  # Final comparison
-```
-
-## 📋 Requirements
-
-### Python Packages
-```
-pandas>=1.3.0
-numpy>=1.21.0
-matplotlib>=3.4.0
-seaborn>=0.11.0
-scikit-learn>=0.24.0
-torch>=1.9.0
-sentence-transformers>=2.0.0
-bertopic>=0.9.0
-pythainlp>=2.3.0
-gensim>=4.0.0
-wordcloud>=1.8.0
-umap-learn>=0.5.0
-swifter>=1.0.0
-tqdm>=4.62.0
-```
-
-See `requirements.txt` for complete list with versions.
-
-### System Requirements
-- **Python**: 3.8 or higher
-- **RAM**: 8GB minimum, 16GB recommended
-- **GPU**: Optional but recommended for faster embedding computation
-- **Storage**: ~2GB for caches and outputs
-
-## 🔧 Configuration
-
-### Adjusting Hyperparameter Search Space
-
-Edit the parameter grids in `main.py`:
+Edit hyperparameter grids in `main.py`:
 
 ```python
-lda_params = {
-    'n_topics': [5, 10, 15, 20],      # Add more topic numbers
-    'alpha': [0.1, 0.5, 0.9],
-    'beta': [0.01, 0.1, 0.5]
-}
-
-lsa_params = {
-    'n_topics': [5, 10, 15, 20],
-    'min_df': [2, 5, 10],
-    'n_iter': [5, 10, 15]
-}
-
-bertopic_params = {
-    'n_topics': [5, 10, 15, 20],
-    'min_topic_size': [10, 20, 30],
-    'n_neighbors': [15, 25, 35]
-}
+lda_params = {'n_topics': [5, 10, 15], 'alpha': [0.1, 0.5, 0.9], 'beta': [0.01, 0.1, 0.5]}
+lsa_params = {'n_topics': [5, 10, 15], 'min_df': [2, 5, 10], 'n_iter': [5, 10, 15]}
+bertopic_params = {'n_topics': [5, 10, 15], 'min_topic_size': [10, 20, 30], 'n_neighbors': [15, 25, 35]}
 ```
 
-### Adjusting Sample Size
-
-To speed up experimentation with smaller datasets:
+Adjust sample size for faster/slower tuning:
 
 ```python
-# Uncomment lines 179-181 in run_c3.py
-SAMPLE_SIZE = min(8000, int(len(df) * 0.2)) 
-df_sample = df.sample(n=SAMPLE_SIZE, random_state=42)
+SAMPLE_SIZE = min(8000, int(len(df) * 0.2))  # For faster tuning on a sample
+# or
+df_sample = df.copy()  # Use all data (default in current code)
 ```
 
-### Number of Random Iterations
-
-Adjust `n_iter` parameter in model training functions:
+### Using the Recommendation System
 
 ```python
-lda_results = run_lda(..., n_iter=24)  # Default: 12
-lsa_results = run_lsa(..., n_iter=24)
-bertopic_results = run_bertopic(..., n_iter=24)
+from news_recommender import NewsRecommender
+import pandas as pd
+from sentence_transformers import SentenceTransformer
+
+# Load saved recommender
+recommender = NewsRecommender.load("news_recommender.pkl")
+df = pd.read_parquet("cleaned_data.parquet")
+sbert_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+
+# Recommend similar news by article index
+recommendations = recommender.recommend_by_index(news_index=42)
+recommender.display_recommendations(recommendations, original_index=42)
+
+# Recommend based on custom text
+custom_text = "ข่าวเกี่ยวกับการเมืองไทย"
+recommendations = recommender.recommend_by_text(custom_text, sbert_model)
+recommender.display_recommendations(recommendations)
 ```
 
-## 🐛 Troubleshooting
+See `usage.py` for a complete example.
 
-### Common Issues
+## Data Format
 
-**1. Font Not Found Error**
-```
-Solution: Download THSarabunNew.ttf and place in project root
-```
+The input dataset should be a CSV file named `dataset.csv` with the following structure:
 
-**2. Out of Memory Error**
-```
-Solution: Reduce sample size or use GPU for embeddings
-```
-
-**3. PyThaiNLP Corpus Missing**
-```bash
-python -m pythainlp.corpus install
+```csv
+news_detail
+"ข่าวข้อที่ 1 เกี่ยวกับ..."
+"ข่าวข้อที่ 2 เกี่ยวกับ..."
+...
 ```
 
-**4. CUDA Out of Memory (GPU)**
-```python
-# Force CPU usage in run_c3.py
-sbert_model = SentenceTransformer("...", device="cpu")
-```
+The system will automatically:
+- Preprocess the text (tokenization, normalization, stopword removal)
+- Create a cleaned version in the `cleaned` column
+- Cache the preprocessed data for future runs
 
-## 🤝 Contributing
+## Output Files
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+### Visualizations
+- `LDA_hyperparameter_tuning.png` - Detailed LDA hyperparameter performance
+- `LSA_hyperparameter_tuning.png` - Detailed LSA hyperparameter performance
+- `BERTopic_hyperparameter_tuning.png` - Detailed BERTopic hyperparameter performance
+- `topic_modeling_comparison_sample_data.png` - Overall model comparison
 
-### Steps to Contribute:
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+### Word Clouds
+- `wordclouds/LDA_wordclouds/topic_*.png` - Topic visualization for LDA
+- `wordclouds/LSA_wordclouds/topic_*.png` - Topic visualization for LSA
+- `wordclouds/BERTopic_wordclouds/topic_*.png` - Topic visualization for BERTopic
 
-## 📚 References
+### Data & Models
+- `cleaned_data.parquet` - Preprocessed news articles
+- `embeddings_sample.npy` - Sentence embeddings for sample data
+- `news_similarity_matrix.npy` - Pre-computed cosine similarity matrix
+- `news_recommender.pkl` - Serialized recommender object
 
-### Libraries & Tools
-- [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp) - Thai NLP library
-- [Scikit-learn](https://scikit-learn.org/) - Machine learning library
-- [BERTopic](https://github.com/MaartenGr/BERTopic) - Neural topic modeling
-- [Sentence Transformers](https://www.sbert.net/) - Multilingual embeddings
+## Key Components
 
-### Research Papers
-- Blei, D. M., et al. (2003). [Latent Dirichlet Allocation](https://jmlr.org/papers/v3/blei03a.html). JMLR.
-- Deerwester, S., et al. (1990). Indexing by Latent Semantic Analysis. JASIS.
-- Grootendorst, M. (2022). [BERTopic: Neural Topic Modeling](https://arxiv.org/abs/2203.05794). arXiv.
-- Albarrak, M., Pergola, G., & Jhumka, A. (n.d.). U-BERTopic: An urgency-aware bert-topic modeling approach for detecting cybersecurity issues via social -- media. ACL Anthology.
-- Qin, S., Zhang, M., Hu, H., & Li, G. (2025). A joint-training topic model for social media texts. Humanities and Social Sciences Communications, 12(1). 
+### Preprocessing (`main.py`)
+- Thai text normalization and tokenization via PyThaiNLP
+- Removes stopwords and low-frequency terms
+- Filters for valid Thai words and syllables
+- Cached for efficiency
 
-## 📄 License
+### Topic Modeling Algorithms
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+**LDA (Latent Dirichlet Allocation)**
+- Traditional probabilistic topic model
+- Parameters: `n_topics`, `alpha` (document-topic prior), `beta` (topic-word prior)
+- Good for interpretability and understanding document-topic relationships
 
-## 👥 Authors
+**LSA (Latent Semantic Analysis)**
+- Matrix factorization-based approach
+- Parameters: `n_topics`, `min_df` (minimum document frequency), `n_iter` (SVD iterations)
+- Fast and efficient for large datasets
 
-- bell77m - [GitHub Profile](https://github.com/bell77m)
-- PanzerTurtle - [GitHub Profile](https://github.com/PanzerTurtle)
+**BERTopic**
+- Neural topic modeling using transformer embeddings
+- Parameters: `n_topics`, `min_topic_size`, `n_neighbors` (UMAP parameter)
+- Best for capturing semantic meaning and context
 
-## 🙏 Acknowledgments
+### Evaluation Metrics
 
-- PyThaiNLP team for excellent Thai language processing tools
-- BERTopic developers for the innovative topic modeling framework
-- Thai news dataset contributors
+- **Coherence Score (C_V)** - Measures semantic consistency of topics (0-1, higher is better)
+- **Diversity Score** - Measures uniqueness of top words across topics (0-1, higher is better)
+- **Quality Score** - Composite metric combining coherence and diversity
+
+## Performance Tips
+
+1. **Use GPU** - Sentence transformer embedding generation is significantly faster with CUDA
+2. **Sample for Tuning** - Tune on a sample first, then retrain on full data for best results
+3. **Caching** - The system automatically caches embeddings and preprocessed data
+4. **Parallel Processing** - LDA uses all available CPU cores (`n_jobs=-1`)
+
+## Troubleshooting
+
+### Missing Font File
+If word clouds fail to generate:
+- Download Thai font: `THSarabunNew.ttf`
+- Place in project root directory
+- Or install system font and update `FONT_PATH` in `main.py`
+
+### Out of Memory
+- Reduce `SAMPLE_SIZE` in `main.py`
+- Reduce embeddings batch size in `sbert_model.encode()`
+- Use CPU instead of GPU
+
+### CUDA Issues
+- Ensure PyTorch is installed with CUDA support
+- Check NVIDIA GPU drivers are updated
+- Fall back to CPU by removing CUDA device specification
+
+## Dependencies
+
+Key packages:
+- `bertopic` - Neural topic modeling
+- `sentence-transformers` - Pre-trained embeddings
+- `pythainlp` - Thai language processing
+- `scikit-learn` - Machine learning utilities
+- `torch` - Deep learning framework
+- `gensim` - Topic modeling tools
+- `umap-learn` - Dimensionality reduction
+- `matplotlib`, `seaborn` - Visualization
+
+See `requirements.txt` for complete list.
 
 ---
 
-**⭐ If you find this project useful, please consider giving it a star!**
-
-For questions or issues, please open an issue on GitHub.
+**Last Updated:** October 2025
